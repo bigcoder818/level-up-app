@@ -150,6 +150,55 @@ nav b {display:block;font-size:19px;margin-bottom:3px}
 .done {text-decoration:line-through;color:var(--muted)}
 .empty {color:var(--muted);font-size:14px;padding:12px 0}
 .small {font-size:12px;color:var(--muted)}
+
+/* LEVEL UP dashboard upgrade */
+.dashboard-intro {
+  margin: 12px 0 18px;
+}
+.dashboard-intro h2 {
+  font-size: 29px;
+  margin: 5px 0;
+}
+.dashboard-hero {
+  background:linear-gradient(135deg,#1d3822,#14231a);
+  border:1px solid #355b36;
+  padding:21px;
+  border-radius:22px;
+  margin:14px 0;
+}
+.progress-track {
+  height:9px;
+  background:#304b34;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress-fill {
+  height:100%;
+  background:var(--green);
+  border-radius:20px;
+  transition:width .3s;
+}
+.focus-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 0;
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+.focus-row:last-child {border:0}
+.focus-dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--green);
+  flex-shrink:0;
+}
+.dashboard-section-title {
+  margin:22px 0 10px;
+}
+
 </style>
 </head>
 <body>
@@ -166,34 +215,88 @@ nav b {display:block;font-size:19px;margin-bottom:3px}
 </header>
 
 <main>
+
 <section class="page active" id="home">
-  <div class="hero">
-    <p>YOUR NEXT LEVEL STARTS NOW</p>
-    <h2>Build your potential.</h2>
-    <p>Train smarter. Stay consistent. Keep improving.</p>
-    <button class="primary" onclick="go('sports')">Start training →</button>
+
+  <div class="dashboard-intro">
+    <p class="muted" id="todayDate"></p>
+    <h2 id="greeting">Ready to level up?</h2>
+    <p class="muted">Your progress starts with what you do next.</p>
+  </div>
+
+  <div class="dashboard-hero">
+    <p style="color:#c5d9c6;font-size:12px;letter-spacing:1px">
+      YOUR JOURNEY
+    </p>
+    <h2 style="font-size:25px;margin:5px 0">
+      Keep moving forward.
+    </h2>
+    <p style="color:#c5d9c6">Every step counts. Keep building.</p>
+
+    <div style="display:flex;justify-content:space-between;margin-top:20px">
+      <strong>Your progress</strong>
+      <strong id="progressPercent" style="color:#8be36d">0%</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <p class="small" id="progressCaption" style="color:#c5d9c6">
+      Start by adding a task or habit.
+    </p>
   </div>
 
   <div class="stats">
-    <div class="stat"><strong id="workouts">0</strong><span>Sessions</span></div>
-    <div class="stat"><strong id="habitsDone">0</strong><span>Habits done</span></div>
-    <div class="stat"><strong id="tasksDone">0</strong><span>Tasks done</span></div>
+    <div class="stat">
+      <strong id="workouts">0</strong>
+      <span>Sessions</span>
+    </div>
+    <div class="stat">
+      <strong id="habitsDone">0</strong>
+      <span>Habits done</span>
+    </div>
+    <div class="stat">
+      <strong id="tasksDone">0</strong>
+      <span>Tasks done</span>
+    </div>
   </div>
 
+  <h3 class="dashboard-section-title">🎯 Your focus</h3>
   <div class="panel">
-    <h3>⚡ Your AI Coach</h3>
-    <p id="coachText" class="muted">Your coach will help you get started. Log your first session!</p>
-    <p class="small">Coach suggestions are currently basic. Adaptive AI coaching is a future feature.</p>
+    <div id="focusList"></div>
   </div>
 
-  <h3>Quick access</h3>
+  <h3 class="dashboard-section-title">⚡ Quick actions</h3>
   <div class="grid2">
-    <button class="quick" onclick="go('sports')"><strong>🏀 Sports</strong><span>Track your training</span></button>
-    <button class="quick" onclick="go('fitness')"><strong>💪 Fitness</strong><span>Log workouts</span></button>
-    <button class="quick" onclick="go('habits')"><strong>🔥 Habits</strong><span>Build consistency</span></button>
-    <button class="quick" onclick="go('tasks')"><strong>📚 Productivity</strong><span>Get things done</span></button>
+    <button class="quick" onclick="go('sports')">
+      <strong>🏀 Sports</strong>
+      <span>Log a training session</span>
+    </button>
+    <button class="quick" onclick="go('fitness')">
+      <strong>💪 Fitness</strong>
+      <span>Track an activity</span>
+    </button>
+    <button class="quick" onclick="go('habits')">
+      <strong>🔥 Habits</strong>
+      <span>Build consistency</span>
+    </button>
+    <button class="quick" onclick="go('tasks')">
+      <strong>📚 Tasks</strong>
+      <span>Organize your work</span>
+    </button>
   </div>
+
+  <h3 class="dashboard-section-title">⚡ Your AI Coach</h3>
+  <div class="panel">
+    <p id="coachText" class="muted">
+      Your coach will help you get started. Log your first session!
+    </p>
+    <p class="small">
+      Adaptive AI coaching is coming in a future update.
+    </p>
+  </div>
+
 </section>
+
 
 <section class="page" id="sports">
   <h2>Sports Lab 🏀</h2>
@@ -403,7 +506,62 @@ function renderChecks(container,items) {
   });
 }
 
-function render() {
+function updateDashboard() {
+  const now = new Date();
+  const hour = now.getHours();
+
+  $("greeting").textContent =
+    hour < 12 ? "Good morning!" :
+    hour < 18 ? "Good afternoon!" : "Good evening!";
+
+  $("todayDate").textContent =
+    now.toLocaleDateString(undefined, {
+      weekday:"long",
+      month:"long",
+      day:"numeric"
+    });
+
+  const all = [...habits,...tasks];
+  const completed = all.filter(x => x.done).length;
+  const percent = all.length
+    ? Math.round(completed / all.length * 100)
+    : 0;
+
+  $("progressPercent").textContent = percent + "%";
+  $("progressBar").style.width = percent + "%";
+  $("progressCaption").textContent = all.length
+    ? completed + " of " + all.length + " items completed"
+    : "Add tasks and habits to start tracking.";
+
+  const focus = $("focusList");
+  focus.innerHTML = "";
+
+  const pending = [
+    ...tasks.filter(x => !x.done).slice(0,3),
+    ...habits.filter(x => !x.done).slice(0,2)
+  ];
+
+  if (!pending.length) {
+    focus.innerHTML =
+      '<p class="empty">Nothing waiting for you right now. Nice work!</p>';
+  } else {
+    pending.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "focus-row";
+
+      const dot = document.createElement("span");
+      dot.className = "focus-dot";
+
+      const name = document.createElement("span");
+      name.textContent = item.name;
+
+      row.append(dot,name);
+      focus.append(row);
+    });
+  }
+}
+
+  function render() updateDashboard();{
   $("sportHistory").innerHTML = "";
   if (!sports.length) $("sportHistory").innerHTML = '<p class="empty">No sessions logged yet.</p>';
   sports.forEach((s,i) => {
