@@ -561,7 +561,8 @@ function updateDashboard() {
   }
 }
 
-  function render() updateDashboard();{
+  function render() {
+  updateDashboard();
   $("sportHistory").innerHTML = "";
   if (!sports.length) $("sportHistory").innerHTML = '<p class="empty">No sessions logged yet.</p>';
   sports.forEach((s,i) => {
